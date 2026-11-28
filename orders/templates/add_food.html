@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मेन्यू मैनेजमेंट - Campus Canteen</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f4f6f9;
+            color: #222;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .nav-links a {
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            margin-right: 12px;
+        }
+        .btn-logout {
+            background: #334155;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        h1 {
+            margin-bottom: 6px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        input[type="text"],
+        input[type="number"],
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .custom-qty-box {
+            margin-top: 8px;
+        }
+        .btn-add {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-add:hover {
+            background: #15803d;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .item-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .item-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #e5e7eb;
+            display: block;
+        }
+        .no-img {
+            width: 100%;
+            height: 150px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 13px;
+        }
+        .item-body {
+            padding: 14px;
+        }
+        .item-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+        .item-cat {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+        .item-meta {
+            font-size: 12px;
+            color: #374151;
+        }
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .price {
+            font-weight: 700;
+            color: #111;
+            font-size: 15px;
+        }
+        .btn-delete {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+        .empty-msg {
+            background: #fff;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-nav">
+            <div class="nav-links">
+                <a href="/menu_page/">Menu</a>
+                <a href="/farmer_dashboard/">Farmer Dashboard</a>
+                <a href="/kitchen_display/">Kitchen</a>
+                <a href="/account/">Account</a>
+            </div>
+            <form method="POST" action="{% url 'logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+
+        <h1>रेस्टोरेंट मेन्यू मैनेजमेंट</h1>
+        <p class="subtitle">नया आइटम जोड़ें या मौजूदा आइटम हटाएँ</p>
+
+        <div class="card">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+
+                <div class="form-grid">
+                    <div>
+                        <label for="name">आइटम का नाम *</label>
+                        <input type="text" id="name" name="name" placeholder="जैसे: पनीर टिक्का" required>
+                    </div>
+
+                    <div>
+                        <label for="price">कीमत (₹) *</label>
+                        <input type="number" id="price" name="price" step="0.01" min="1" placeholder="180" required>
+                    </div>
+
+                    <div>
+                        <label for="category">कैटेगरी</label>
+                        <select id="category" name="category">
+                            <option value="Snacks">Snacks</option>
+                            <option value="Starters">Starters</option>
+                            <option value="Main Course">Main Course</option>
+                            <option value="Breads">Breads</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Desserts">Desserts</option>
+                            <option value="Meals">Meals</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="food_type">Veg / Non-Veg</label>
+                        <select id="food_type" name="food_type">
+                            <option value="veg">veg</option>
+                            <option value="non_veg">non_veg</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="food_quanitity">Quantity</label>
+                        <select id="food_quanitity" name="food_quanitity" onchange="toggleQtyBox()">
+                            <option value="Half">Half</option>
+                            <option value="Full">Full</option>
+                            <option value="Quarter">Quarter</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                        <input
+                            type="text"
+                            id="custom_qty"
+                            name="custom_qty"
+                            class="custom-qty-box"
+                            placeholder="जैसे: 250g, 300ml"
+                            style="display: none;"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="image">आइटम की फोटो</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-add">+ आइटम जोड़ें</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if items %}
+            <div class="menu-grid">
+                {% for item in items %}
+                    <div class="item-card">
+                        <div>
+                            {% if item.img %}
+                                <img src="{{ item.img.url }}" alt="{{ item.name }}" class="item-img">
+                            {% else %}
+                                <div class="no-img">कोई फोटो नहीं</div>
+                            {% endif %}
+
+                            <div class="item-body">
+                                <div class="item-title">{{ item.name }}</div>
+                                <div class="item-cat">{{ item.category }} • {{ item.food_type }}</div>
+                                <div class="item-meta">Qty: {{ item.food_quanitity }}</div>
+                            </div>
+                        </div>
+
+                        <div class="item-footer">
+                            <span class="price">₹{{ item.price }}</span>
+
+                            <form method="POST" style="margin: 0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="item_id" value="{{ item.id }}">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-msg">
+                अभी मेन्यू में कोई आइटम नहीं है। ऊपर दिए गए फ़ॉर्म से पहला आइटम जोड़ें।
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleQtyBox() {
+            const val = document.getElementById("food_quanitity").value;
+            const box = document.getElementById("custom_qty");
+            box.style.display = (val === "Other") ? "block" : "none";
+            if (val !== "Other") {
+                box.value = "";
+            }
+        }
+    </script>
+</body>
+</html>

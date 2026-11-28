@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - Orders</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #efe6d5;
+            color: #1f2937;
+        }
+        .top-bar {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .top-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .btn-logout {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 18px;
+        }
+        .order-card {
+            background: #faf6ee;
+            border: 1px solid #d8ccb8;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .order-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .badge-paid {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #16a34a;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+        ul {
+            margin: 8px 0 12px 18px;
+        }
+        li {
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <strong>Farmer / Vendor Order Dashboard</strong>
+        <div class="nav-group">
+            <a href="/menu_page/">Menu</a>
+            <a href="/kitchen_display/">Kitchen Display</a>
+            <a href="/account/">Account</a>
+            <a href="/add_food/">Add Food</a>
+            <form method="POST" action="{% url 'logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>Incoming Paid Orders</h2>
+
+        {% if parsed_orders %}
+            {% for entry in parsed_orders %}
+                <div class="order-card">
+                    <div class="order-head">
+                        <span>Order #{{ entry.order.id }} — {{ entry.order.customer_name }}</span>
+                        <span class="badge-paid">{{ entry.order.status }}</span>
+                    </div>
+                    <div style="font-size: 12px; color: #4b5563;">
+                        Phone: {{ entry.order.phone|default:"-" }} |
+                        UPI: {{ entry.order.upi_id }} |
+                        UTR: {{ entry.order.utr_ref|default:"-" }} |
+                        Time: {{ entry.order.created_at }}
+                    </div>
+                    <ul>
+                        {% for item in entry.items %}
+                            <li>{{ item.name }} × {{ item.qty }} (Rs. {{ item.price }} each)</li>
+                        {% endfor %}
+                    </ul>
+                    <div style="font-weight: 800; font-size: 15px;">
+                        Total Amount: Rs. {{ entry.order.total_amount }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>अभी किसान डैशबोर्ड पर कोई ऑर्डर नहीं आया है।</p>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - Campus Canteen</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #efe6d5;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+            padding: 16px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 390px;
+            background: #faf6ee;
+            border: 1px solid #d8ccb8;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+        }
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+        }
+        .sub {
+            margin: 0 0 18px 0;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        .err-box {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .field {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbbda4;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #ffffff;
+        }
+        .btn-login {
+            width: 100%;
+            background: #1e293b;
+            color: #ffffff;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-login:hover {
+            background: #0f172a;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>Staff & Dashboard Login</h1>
+        <p class="sub">Kitchen, Account, Farmer Dashboard और Menu Management के लिए लॉगिन करें।</p>
+
+        {% if error_msg %}
+            <div class="err-box">{{ error_msg }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <a href="/menu_page/" class="back-link">← Back to Canteen Menu</a>
+    </div>
+</body>
+</html>

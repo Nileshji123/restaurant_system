@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Canteen Menu</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding-bottom: 80px;
+            background: #efe6d5;
+            color: #1f2937;
+        }
+        .top-bar {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .brand-logo-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #f97316;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 4px 6px;
+            width: 320px;
+            max-width: 100%;
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            padding: 6px 8px;
+            color: #111827;
+            background: transparent;
+        }
+        .search-box button {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .search-box button:hover {
+            background: #1d4ed8;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .live-order-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #16a34a;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+        }
+        .live-order-btn:hover {
+            background: #15803d;
+        }
+        .clear-cart-btn {
+            background: #334155;
+            color: #ffffff;
+            border: 1px solid #64748b;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .clear-cart-btn:hover {
+            background: #475569;
+        }
+        .order-count-pill {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+        .veg-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            cursor: pointer;
+            padding: 0;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+        .veg-btn.is-green {
+            background-color: #16a34a;
+            border-color: #4ade80;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 22px auto;
+            padding: 0 20px;
+        }
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .filter-pill {
+            padding: 7px 14px;
+            font-size: 13px;
+            color: #374151;
+            background: #faf6ee;
+            border: 1px solid #d6cbb8;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+        .filter-pill:hover,
+        .filter-pill.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            font-weight: 600;
+        }
+        .section-heading {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            color: #111827;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            position: relative;
+            background: #faf6ee;
+            border: 1px solid #d8ccb8;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tiny-diet-dot {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 3;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+        }
+        .tiny-diet-dot.veg {
+            background: #16a34a;
+        }
+        .tiny-diet-dot.non-veg {
+            background: #dc2626;
+        }
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .card img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            display: block;
+            background: #e5dec9;
+        }
+        .no-img-box {
+            width: 100%;
+            height: 165px;
+            background: #e5dec9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .card-body {
+            padding: 14px 14px 8px 14px;
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .price-badge {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1f2937;
+            background: #e6decb;
+            border: 1px solid #cbbda4;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .card-controls {
+            padding: 0 14px 14px 14px;
+        }
+        .side-qty-row {
+            margin-top: 8px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .purple-qty-box {
+            display: inline-flex;
+            align-items: center;
+            border: 1.5px solid #7c3aed;
+            border-radius: 7px;
+            background: #faf6ee;
+            overflow: hidden;
+        }
+        .purple-qty-btn {
+            background: transparent;
+            border: none;
+            color: #7c3aed;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 3px 8px;
+            cursor: pointer;
+        }
+        .purple-qty-btn:hover {
+            background: #ede9fe;
+        }
+        .purple-qty-val {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1f2937;
+            padding: 0 7px;
+            min-width: 22px;
+            text-align: center;
+        }
+        .thin-line-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 2px;
+            margin-top: 12px;
+            background: #ffffff;
+            outline: none;
+            border-radius: 999px;
+            cursor: pointer;
+            display: block;
+        }
+        .thin-line-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            border: none;
+            background: transparent;
+        }
+        .thin-line-slider::-moz-range-thumb {
+            width: 0;
+            height: 0;
+            opacity: 0;
+            border: none;
+            background: transparent;
+        }
+        .line-adjust-row {
+            margin-top: 6px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+        .line-adjust-btn {
+            background: #faf6ee;
+            border: 1px solid #cbbda4;
+            border-radius: 5px;
+            color: #374151;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            cursor: pointer;
+        }
+        .line-adjust-btn:hover {
+            background: #e6decb;
+        }
+        .card-order-now-btn {
+            margin-top: 10px;
+            width: 100%;
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .card-order-now-btn:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <a href="/menu_page/" class="brand-wrap">
+            <span class="brand-logo-box">C</span>
+            <span class="brand-name">Campus Canteen</span>
+        </a>
+
+        <form class="search-box" method="GET" action="">
+            {% if selected_category and selected_category != 'All' %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            {% if veg_filter == 'on' %}
+                <input type="hidden" name="veg" value="on">
+            {% endif %}
+            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search canteen snacks, meals...">
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="header-right">
+            <button type="button" class="clear-cart-btn" onclick="clearCartStorage()">Clear Cart</button>
+
+            <a href="/order/" id="headerOrderBtn" class="live-order-btn">
+                <span id="headerOrderLabel">Order</span>
+                <span class="order-count-pill" id="headerItemCount">0 items</span>
+            </a>
+
+            <button
+                type="button"
+                id="vegColorBtn"
+                class="veg-btn {% if veg_filter == 'on' %}is-green{% endif %}"
+                title="Veg Only Filter"
+                onclick="toggleVegFilter()"
+            ></button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="filter-row">
+            <a href="?category=All{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if not selected_category or selected_category == 'All' %}active{% endif %}">All</a>
+            <a href="?category=Snacks{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Snacks' %}active{% endif %}">Snacks</a>
+            <a href="?category=Starters{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Starters' %}active{% endif %}">Starters</a>
+            <a href="?category=Main Course{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Main Course' %}active{% endif %}">Main Course</a>
+            <a href="?category=Breads{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Breads' %}active{% endif %}">Breads</a>
+            <a href="?category=Beverages{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Beverages' %}active{% endif %}">Beverages</a>
+            <a href="?category=Desserts{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Desserts' %}active{% endif %}">Desserts</a>
+            <a href="?category=Meals{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if veg_filter == 'on' %}&veg=on{% endif %}" class="filter-pill {% if selected_category == 'Meals' %}active{% endif %}">Meals</a>
+        </div>
+
+        <h2 class="section-heading">Canteen Menu</h2>
+
+        {% if items %}
+            <div class="menu-grid">
+                {% for food in items %}
+                    <div
+                        class="card"
+                        data-id="{{ food.id }}"
+                        data-name="{{ food.name|escapejs }}"
+                        data-food-type="{{ food.food_type|default:'veg'|escapejs }}"
+                        data-price="{{ food.price }}"
+                        data-qty-unit="{{ food.food_quanitity|default:'Full'|escapejs }}"
+                    >
+                        <span class="tiny-diet-dot veg" id="diet-dot-{{ food.id }}"></span>
+
+                        <a href="/item/{{ food.id }}/" class="card-link">
+                            {% if food.img %}
+                                <img src="{{ food.img.url }}" alt="{{ food.name }}">
+                            {% else %}
+                                <div class="no-img-box">No Image</div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="card-top">
+                                    <h3 class="card-title">{{ food.name }}</h3>
+                                    <span class="price-badge">Rs. {{ food.price }}</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <div class="card-controls">
+                            <div class="side-qty-row">
+                                <div class="purple-qty-box">
+                                    <button type="button" class="purple-qty-btn" onclick="changeCardQty('{{ food.id }}', -1)">−</button>
+                                    <span class="purple-qty-val" id="card-qty-{{ food.id }}">0</span>
+                                    <button type="button" class="purple-qty-btn" onclick="changeCardQty('{{ food.id }}', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value="1"
+                                id="spice-line-{{ food.id }}"
+                                name="spice_{{ food.id }}"
+                                class="thin-line-slider"
+                                oninput="updateLineColor('{{ food.id }}', this.value)"
+                            >
+
+                            <div class="line-adjust-row">
+                                <button type="button" class="line-adjust-btn" onclick="adjustLineStep('{{ food.id }}', -15)" title="कम करें">−</button>
+                                <button type="button" class="line-adjust-btn" onclick="adjustLineStep('{{ food.id }}', 15)" title="बढ़ाएँ">+</button>
+                            </div>
+
+                            <button type="button" class="card-order-now-btn" onclick="orderSingleItemNow('{{ food.id }}')">
+                                Order Now
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>अभी कैंटीन मेन्यू में कोई आइटम नहीं है।</p>
+        {% endif %}
+    </main>
+
+    <script>
+        const CART_STORAGE_KEY = "canteen_multi_order_cart";
+        const NON_VEG_KEYWORDS = [
+            "non_veg", "non-veg", "nonveg", "non veg",
+            "chicken", "mutton", "egg", "eggs", "fish", "prawn", "keema", "meat",
+            "चिकन", "मटन", "अंडा", "मछली"
+        ];
+
+        function isNonVegItem(foodType, foodName) {
+            const combined = ((foodType || "") + " " + (foodName || "")).toLowerCase();
+            return NON_VEG_KEYWORDS.some((kw) => combined.includes(kw));
+        }
+
+        function applyDietDots() {
+            document.querySelectorAll(".card[data-id]").forEach((cardEl) => {
+                const id = cardEl.dataset.id;
+                const dotEl = document.getElementById("diet-dot-" + id);
+                if (!dotEl) return;
+
+                const nonVeg = isNonVegItem(cardEl.dataset.foodType, cardEl.dataset.name);
+                dotEl.classList.toggle("non-veg", nonVeg);
+                dotEl.classList.toggle("veg", !nonVeg);
+            });
+        }
+
+        function getCartData() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveCartData(cartObj) {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartObj));
+        }
+
+        function clearCartStorage() {
+            localStorage.removeItem(CART_STORAGE_KEY);
+            document.querySelectorAll(".purple-qty-val").forEach((el) => {
+                el.textContent = "0";
+            });
+            syncOrderTotalUI();
+        }
+
+        function syncOrderTotalUI() {
+            const cart = getCartData();
+            let totalAmount = 0;
+            let totalItems = 0;
+
+            Object.values(cart).forEach((entry) => {
+                const qty = Number(entry.qty) || 0;
+                const price = Number(entry.price) || 0;
+                if (qty > 0) {
+                    totalItems += qty;
+                    totalAmount += qty * price;
+                }
+            });
+
+            const labelEl = document.getElementById("headerOrderLabel");
+            const countEl = document.getElementById("headerItemCount");
+
+            if (labelEl) {
+                if (totalAmount > 0) {
+                    labelEl.textContent = "Order • ₹" + Number(totalAmount.toFixed(2));
+                } else {
+                    labelEl.textContent = "Order";
+                }
+            }
+
+            if (countEl) {
+                countEl.textContent = totalItems + (totalItems === 1 ? " item" : " items");
+            }
+        }
+
+        function setCardQtyAndCart(foodId, nextQty) {
+            const qtyEl = document.getElementById("card-qty-" + foodId);
+            const cardEl = document.querySelector('.card[data-id="' + foodId + '"]');
+            if (!qtyEl || !cardEl) return;
+
+            const safeQty = Math.max(0, Number(nextQty) || 0);
+            qtyEl.textContent = safeQty;
+
+            const cart = getCartData();
+            const unitPrice = Number(cardEl.dataset.price) || 0;
+            const foodName = cardEl.dataset.name || "";
+            const qtyUnit = cardEl.dataset.qtyUnit || "Full";
+            const sliderEl = document.getElementById("spice-line-" + foodId);
+            const spiceVal = sliderEl ? Number(sliderEl.value) : 1;
+
+            if (safeQty > 0) {
+                cart[foodId] = {
+                    id: foodId,
+                    name: foodName,
+                    price: unitPrice,
+                    qty: safeQty,
+                    food_quanitity: qtyUnit,
+                    spice: spiceVal
+                };
+            } else {
+                delete cart[foodId];
+            }
+
+            saveCartData(cart);
+            syncOrderTotalUI();
+        }
+
+        function orderSingleItemNow(foodId) {
+            const qtyEl = document.getElementById("card-qty-" + foodId);
+            const currentQty = qtyEl ? (Number(qtyEl.textContent) || 0) : 0;
+            if (currentQty < 1) {
+                setCardQtyAndCart(foodId, 1);
+            }
+            window.location.href = "/order/";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            applyDietDots();
+
+            const cart = getCartData();
+            document.querySelectorAll(".card[data-id]").forEach((cardEl) => {
+                const foodId = cardEl.dataset.id;
+                const qtyEl = document.getElementById("card-qty-" + foodId);
+                if (qtyEl && cart[foodId] && cart[foodId].qty > 0) {
+                    qtyEl.textContent = cart[foodId].qty;
+                }
+            });
+
+            syncOrderTotalUI();
+        });
+
+        function toggleVegFilter() {
+            const url = new URL(window.location.href);
+            if (url.searchParams.get("veg") === "on") {
+                url.searchParams.delete("veg");
+            } else {
+                url.searchParams.set("veg", "on");
+            }
+            window.location.href = url.toString();
+        }
+
+        function changeCardQty(foodId, delta) {
+            const qtyEl = document.getElementById("card-qty-" + foodId);
+            if (!qtyEl) return;
+            const current = Number(qtyEl.textContent) || 0;
+            setCardQtyAndCart(foodId, Math.max(0, current + delta));
+        }
+
+        function adjustLineStep(foodId, delta) {
+            const slider = document.getElementById("spice-line-" + foodId);
+            if (!slider) return;
+            const nextVal = Math.max(0, Math.min(100, Number(slider.value) + delta));
+            slider.value = nextVal;
+            updateLineColor(foodId, nextVal);
+        }
+
+        function updateLineColor(foodId, rawVal) {
+            const val = Number(rawVal);
+            const slider = document.getElementById("spice-line-" + foodId);
+            if (!slider) return;
+
+            let lineColor = "#ffffff";
+            if (val === 0) {
+                lineColor = "#ffffff";
+            } else if (val <= 25) {
+                lineColor = "#22c55e";
+            } else if (val <= 50) {
+                lineColor = "#eab308";
+            } else if (val <= 75) {
+                lineColor = "#f97316";
+            } else if (val < 100) {
+                lineColor = "#ef4444";
+            } else {
+                lineColor = "#b91c1c";
+            }
+
+            slider.style.background = lineColor;
+
+            const cart = getCartData();
+            if (cart[foodId]) {
+                cart[foodId].spice = val;
+                saveCartData(cart);
+            }
+        }
+    </script>
+</body>
+</html>

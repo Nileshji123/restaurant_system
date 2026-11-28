@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order & UPI Payment</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #efe6d5;
+            color: #1f2937;
+        }
+        .top-bar {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .top-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 920px;
+            margin: 24px auto;
+            padding: 0 18px;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 780px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #faf6ee;
+            border: 1px solid #d8ccb8;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        h2 {
+            margin: 0 0 14px 0;
+            font-size: 20px;
+        }
+        .err-box {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #d6cbb8;
+            gap: 10px;
+        }
+        .item-title {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .item-sub {
+            font-size: 12px;
+            color: #4b5563;
+            margin-top: 2px;
+        }
+        .total-box {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px solid #cbbda4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .upi-card {
+            background: #ffffff;
+            border: 1px solid #e2d9c8;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .upi-id-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+            margin: 6px 0;
+        }
+        .scanner-amount {
+            font-size: 18px;
+            font-weight: 800;
+            color: #15803d;
+            margin: 6px 0;
+        }
+        .gpay-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .gpay-btn:hover {
+            background: #1d4ed8;
+        }
+        .confirm-btn {
+            width: 100%;
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .confirm-btn:hover {
+            background: #15803d;
+        }
+        .empty-note {
+            color: #6b7280;
+            font-size: 14px;
+            padding: 14px 0;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <a href="/menu_page/">← Back to Menu</a>
+        <a href="/farmer_dashboard/">Dashboard →</a>
+    </header>
+
+    <main class="container">
+        <section class="panel">
+            <h2>Order Items</h2>
+            {% if error_msg %}
+                <div class="err-box">{{ error_msg }}</div>
+            {% endif %}
+            <div id="orderItemsContainer"></div>
+            <div class="total-box">
+                <span>Total Amount</span>
+                <span id="grandTotalText">Rs. 0</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Scanner &amp; UPI Payment</h2>
+
+            <div class="upi-card">
+                <div style="font-size: 12px; color: #4b5563;">Pay To: <strong>{{ payee_name }}</strong></div>
+                <div class="upi-id-text">UPI ID: {{ upi_id }}</div>
+                <div class="scanner-amount" id="scannerAmountText">Amount: ₹0</div>
+                <img
+                    id="upiQrImg"
+                    src=""
+                    alt="UPI QR Code"
+                    style="width: 170px; height: 170px; margin: 8px auto; display: block; border-radius: 8px;"
+                >
+                <div style="font-size: 11px; color: #6b7280;">Scan with GPay / PhonePe / Paytm</div>
+            </div>
+
+            <a id="gpayIntentLink" href="#" class="gpay-btn">
+                Open UPI App
+            </a>
+
+            <form method="POST" id="confirmOrderForm" onsubmit="return prepareOrderSubmit()">
+                {% csrf_token %}
+                <input type="hidden" name="items_json" id="itemsJsonInput" value="{}">
+
+                <button type="submit" class="confirm-btn">
+                    Confirm Order
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const CART_STORAGE_KEY = "canteen_multi_order_cart";
+        const UPI_ID = "{{ upi_id|escapejs }}";
+        const PAYEE_NAME = "{{ payee_name|escapejs }}";
+
+        function loadCartDict() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function buildCleanItemsDict(rawDict) {
+            const cleanDict = {};
+            let total = 0;
+
+            Object.entries(rawDict).forEach(([key, entry]) => {
+                if (!entry || typeof entry !== "object") return;
+                const qty = Number(entry.qty) || 0;
+                const price = Number(entry.price) || 0;
+                if (qty > 0 && price >= 0) {
+                    total += qty * price;
+                    const itemKey = String(entry.id || key);
+                    cleanDict[itemKey] = {
+                        id: entry.id || itemKey,
+                        name: String(entry.name || ""),
+                        price: Number(price.toFixed(2)),
+                        qty: qty,
+                        food_quanitity: String(entry.food_quanitity || "Full"),
+                        spice: Number(entry.spice || 0)
+                    };
+                }
+            });
+
+            return { cleanDict, total: Number(total.toFixed(2)) };
+        }
+
+        function renderOrderPage() {
+            const rawDict = loadCartDict();
+            const { cleanDict, total } = buildCleanItemsDict(rawDict);
+            const items = Object.values(cleanDict);
+
+            const container = document.getElementById("orderItemsContainer");
+            const totalEl = document.getElementById("grandTotalText");
+            const scannerAmtEl = document.getElementById("scannerAmountText");
+
+            if (!items.length) {
+                container.innerHTML = '<div class="empty-note">कोई आइटम नहीं चुना गया है। कृपया मेन्यू से आइटम जोड़ें।</div>';
+                totalEl.textContent = "Rs. 0";
+                if (scannerAmtEl) scannerAmtEl.textContent = "Amount: ₹0";
+                updatePaymentLinks(0);
+                return;
+            }
+
+            let html = "";
+            items.forEach((item) => {
+                const lineTotal = item.qty * item.price;
+                html += `
+                    <div class="order-item-row">
+                        <div>
+                            <div class="item-title">${item.name} × ${item.qty}</div>
+                            <div class="item-sub">Rs. ${item.price} | ${item.food_quanitity}</div>
+                        </div>
+                        <div style="font-weight: 700;">Rs. ${Number(lineTotal.toFixed(2))}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            totalEl.textContent = "Rs. " + total;
+            if (scannerAmtEl) scannerAmtEl.textContent = "Amount: ₹" + total;
+            updatePaymentLinks(total);
+        }
+
+        function updatePaymentLinks(amount) {
+            const safeAmount = amount > 0 ? amount.toFixed(2) : "0.00";
+            const note = encodeURIComponent("Canteen Order");
+            const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(safeAmount)}&cu=INR&tn=${note}`;
+
+            const gpayBtn = document.getElementById("gpayIntentLink");
+            if (gpayBtn) {
+                gpayBtn.href = upiUri;
+            }
+
+            const qrImg = document.getElementById("upiQrImg");
+            if (qrImg) {
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+            }
+        }
+
+        function prepareOrderSubmit() {
+            const rawDict = loadCartDict();
+            const { cleanDict, total } = buildCleanItemsDict(rawDict);
+            if (!Object.keys(cleanDict).length || total <= 0) {
+                alert("पहले मेन्यू से कम से कम एक आइटम चुनें।");
+                return false;
+            }
+            document.getElementById("itemsJsonInput").value = JSON.stringify(cleanDict);
+            localStorage.removeItem(CART_STORAGE_KEY);
+            return true;
+        }
+
+        document.addEventListener("DOMContentLoaded", renderOrderPage);
+    </script>
+</body>
+</html>

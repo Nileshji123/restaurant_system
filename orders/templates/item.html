@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ food.name|default:"Item Details" }} - Campus Canteen</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #efe6d5;
+            color: #1f2937;
+        }
+        .top-bar {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .brand-logo-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #f97316;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .back-btn {
+            color: #ffffff;
+            text-decoration: none;
+            background: #334155;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .back-btn:hover {
+            background: #475569;
+        }
+        .container {
+            max-width: 820px;
+            margin: 26px auto;
+            padding: 0 20px;
+        }
+        .detail-card {
+            background: #faf6ee;
+            border: 1px solid #d8ccb8;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+        .detail-img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            background: #e5dec9;
+        }
+        .img-placeholder {
+            width: 100%;
+            height: 220px;
+            background: #e5dec9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .detail-body {
+            padding: 24px;
+        }
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .item-title {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .badge-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .tag-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #e6decb;
+            color: #374151;
+            border: 1px solid #cbbda4;
+        }
+        .price-badge {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1f2937;
+            background: #e6decb;
+            border: 1px solid #cbbda4;
+            padding: 6px 14px;
+            border-radius: 8px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .info-box {
+            background: #efe6d5;
+            border: 1px solid #d6cbb8;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .info-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .controls-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #dfd4c0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .purple-qty-box {
+            display: inline-flex;
+            align-items: center;
+            border: 1.5px solid #7c3aed;
+            border-radius: 8px;
+            background: #faf6ee;
+            overflow: hidden;
+        }
+        .purple-qty-btn {
+            background: transparent;
+            border: none;
+            color: #7c3aed;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 6px 14px;
+            cursor: pointer;
+        }
+        .purple-qty-btn:hover {
+            background: #ede9fe;
+        }
+        .purple-qty-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+            padding: 0 12px;
+            min-width: 32px;
+            text-align: center;
+        }
+        .spice-wrap {
+            flex: 1;
+            min-width: 220px;
+        }
+        .spice-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .thin-line-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #ffffff;
+            outline: none;
+            border-radius: 999px;
+            cursor: pointer;
+            display: block;
+        }
+        .thin-line-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+        .thin-line-slider::-moz-range-thumb {
+            width: 0;
+            height: 0;
+            opacity: 0;
+            border: none;
+        }
+        .line-adjust-row {
+            margin-top: 6px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+        .line-adjust-btn {
+            background: #faf6ee;
+            border: 1px solid #cbbda4;
+            border-radius: 5px;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 9px;
+            cursor: pointer;
+        }
+        .line-adjust-btn:hover {
+            background: #e6decb;
+        }
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+        .btn-order-now {
+            flex: 1;
+            min-width: 160px;
+            text-align: center;
+            background: #1e293b;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-order-now:hover {
+            background: #0f172a;
+        }
+        .btn-join {
+            min-width: 130px;
+            text-align: center;
+            background: #faf6ee;
+            color: #1e293b;
+            border: 2px solid #1e293b;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-join:hover {
+            background: #e6decb;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <a href="/menu_page/" class="brand-wrap">
+            <span class="brand-logo-box">C</span>
+            <span class="brand-name">Campus Canteen</span>
+        </a>
+        <a href="/menu_page/" class="back-btn">← Back to Menu</a>
+    </header>
+
+    <main class="container">
+        {% if food %}
+            <div class="detail-card">
+                {% if food.img %}
+                    <img src="{{ food.img.url }}" alt="{{ food.name }}" class="detail-img">
+                {% else %}
+                    <div class="img-placeholder">Item Preview Image</div>
+                {% endif %}
+
+                <div class="detail-body">
+                    <div class="title-row">
+                        <div>
+                            <h1 class="item-title">{{ food.name }}</h1>
+                            <div class="badge-group">
+                                <span class="tag-badge">{{ food.category|default:"Snacks" }}</span>
+                                <span class="tag-badge">{{ food.food_type|default:"veg" }}</span>
+                            </div>
+                        </div>
+                        <div class="price-badge">Rs. {{ food.price }}</div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <span class="info-label">Food Quantity / Portion</span>
+                            <span class="info-value">{{ food.food_quanitity|default:"Full" }}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="info-label">Estimated Prep Time</span>
+                            <span class="info-value">10 - 15 Mins</span>
+                        </div>
+                    </div>
+
+                    <div class="controls-section">
+                        <div>
+                            <span class="info-label" style="margin-bottom: 6px;">Select Plates / Units</span>
+                            <div class="purple-qty-box">
+                                <button type="button" class="purple-qty-btn" onclick="changeDetailQty(-1)">−</button>
+                                <span class="purple-qty-val" id="detail-qty">1</span>
+                                <button type="button" class="purple-qty-btn" onclick="changeDetailQty(1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="spice-wrap">
+                            <div class="spice-top">
+                                <span>Spice Level</span>
+                                <span id="spice-label">Normal</span>
+                            </div>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value="0"
+                                id="detail-spice"
+                                class="thin-line-slider"
+                                oninput="updateDetailSpice(this.value)"
+                            >
+                            <div class="line-adjust-row">
+                                <button type="button" class="line-adjust-btn" onclick="stepDetailSpice(-15)">−</button>
+                                <button type="button" class="line-adjust-btn" onclick="stepDetailSpice(15)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <a href="/order/" class="btn-order-now">Order Now</a>
+                        <a href="/order/" class="btn-join">Join</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="detail-card">
+                <div class="detail-body">
+                    <h1 class="item-title">कोई आइटम उपलब्ध नहीं है</h1>
+                    <p>पहले <strong>Add Food</strong> से कम से कम एक आइटम जोड़ें।</p>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+
+    <script>
+        function changeDetailQty(delta) {
+            const el = document.getElementById("detail-qty");
+            const current = Number(el.textContent) || 1;
+            el.textContent = Math.max(1, current + delta);
+        }
+
+        function stepDetailSpice(delta) {
+            const slider = document.getElementById("detail-spice");
+            const nextVal = Math.max(0, Math.min(100, Number(slider.value) + delta));
+            slider.value = nextVal;
+            updateDetailSpice(nextVal);
+        }
+
+        function updateDetailSpice(rawVal) {
+            const val = Number(rawVal);
+            const slider = document.getElementById("detail-spice");
+            const label = document.getElementById("spice-label");
+
+            let color = "#ffffff";
+            let text = "Normal";
+
+            if (val === 0) {
+                color = "#ffffff";
+                text = "Normal";
+            } else if (val <= 25) {
+                color = "#22c55e";
+                text = "Mild";
+            } else if (val <= 50) {
+                color = "#eab308";
+                text = "Medium";
+            } else if (val <= 75) {
+                color = "#f97316";
+                text = "Spicy";
+            } else {
+                color = "#ef4444";
+                text = "Extra Spicy";
+            }
+
+            slider.style.background = color;
+            label.textContent = text;
+        }
+    </script>
+</body>
+</html>

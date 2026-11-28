@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            gap: 20px;
+        }
+
+        .btn-box {
+            display: flex;
+            gap: 16px;
+        }
+
+        a.btn {
+            text-decoration: none;
+            padding: 14px 28px;
+            font-size: 18px;
+            border-radius: 6px;
+            color: white;
+            background-color: #2563eb;
+        }
+
+        a.btn.kitchen {
+            background-color: #d97706;
+        }
+    </style>
+</head>
+<nav style="display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: #1e293b;">
+    <a href="/menu_page/" style="color: #ffffff; text-decoration: none; font-weight: 700;">Menu</a>
+    <a href="/farmer_dashboard/" style="color: #ffffff; text-decoration: none; font-weight: 700;">Direct Kitchen</a>
+    <a href="/add_food/" style="color: #ffffff; text-decoration: none; font-weight: 700;">Direct Add Food</a>
+    <a href="/login/" style="color: #ffffff; text-decoration: none; font-weight: 700;">Direct Account</a>
+</nav>
+<body>
+    <h2>Home</h2>
+    <div class="btn-box">
+        <a href="/kitchen_display/" class="btn kitchen">Kitchen</a>
+        <a href="/account/" class="btn">Account</a>
+    </div>
+</body>
+</html>
