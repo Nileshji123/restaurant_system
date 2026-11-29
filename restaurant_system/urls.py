@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
+from django.core.management import call_command
+from django.http import HttpResponse
 
 from kitchen_counter.views import kitchen_counter, home, account_display
 from orders.views import (
@@ -13,6 +15,12 @@ from orders.views import (
     order,
     farmer_dashboard,
 )
+
+
+def run_migrations_once(request):
+    call_command("migrate", interactive=False)
+    return HttpResponse("Migrations applied successfully!")
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -27,6 +35,7 @@ urlpatterns = [
     path("item/<int:item_id>/", item, name="item"),
     path("order/", order, name="order"),
     path("farmer_dashboard/", farmer_dashboard, name="farmer_dashboard"),
+    path("run-migrate-now-99/", run_migrations_once),
 ]
 
 if settings.DEBUG:
